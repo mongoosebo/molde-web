@@ -1,0 +1,32 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://milorg/assets/weapons/glock/glock.glb" id="1"]
+[ext_resource type="PackedScene" path="res://milorg/assets/weapons/glock/glock_slide.glb" id="2"]
+[ext_resource type="PackedScene" path="res://milorg/assets/weapons/glock/glock_magazine.glb" id="3"]
+
+[node name="GLOCK" type="Node3D"]
+metadata/holstered = Transform3D(-1.022842, -0.126537, -0.123392, 0.126502, -0.018073, -1.030095, 0.123425, -1.030096, 0.03323, -0.126862, 0.054964, 0.07452)
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(0, 0, -0.10732, 0, 0.10732, 0, 0.10732, 0, 0, 0, 0.0107, -0.0665)
+
+[node name="Slide" parent="." instance=ExtResource("2")]
+transform = Transform3D(0, 0, -0.10732, 0, 0.10732, 0, 0.10732, 0, 0, 0, 0.0569, -0.0665)
+
+[node name="Magazine" parent="." instance=ExtResource("3")]
+transform = Transform3D(0, 0, -0.10732, 0, 0.10732, 0, 0.10732, 0, 0, 0, -0.0569, 0.0011)
+
+[node name="Grip" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0000, 0.0000)
+
+[node name="Muzzle" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0708, -0.1685)
+
+[node name="LeftHand" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0129, -0.0129)
+
+[node name="SlideSeat" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0569, -0.0665)
+
+[node name="MagazineWell" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0569, 0.0011)

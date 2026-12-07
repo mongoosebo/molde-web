@@ -372,8 +372,9 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_patch_lay()
 		return
+	# (With a weapon in his hands the right button aims it: scripts/player.gd, armed.)
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT \
-			and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not player.armed():
 		get_viewport().set_input_as_handled()
 		_pick()
 

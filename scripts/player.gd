@@ -132,6 +132,118 @@ func _ready() -> void:
 
 	if not OS.has_feature("web"):         # a browser only gives up the mouse on a click; the first click captures it
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_soldier_setup()
+
+
+# ------------------------------------------------------------------ on foot: the soldier of Milorg 2032
+## On dry land the player is the soldier of Milorg 2032 (milorg/, brought in by tools/milorg_import.py and
+## not edited here): his model, the way he moves and takes cover, his clips and his weapons. He is a body of
+## his own, with his own camera; this node follows him, so that the town goes on reading where the player is
+## from it. In a vehicle and in the water it is the other way round: he is put away, and the figure built
+## above is what is seen and steered. He starts with empty hands (1 to 4 take a weapon out, the same key puts
+## it away).
+const SoldierScene := preload("res://milorg/scenes/player.tscn")
+const SoldierHud := preload("res://milorg/scripts/hud.gd")
+var soldier: CharacterBody3D
+var soldier_hud: CanvasLayer
+var on_foot := false                 # the soldier is the one being played
+
+
+func _soldier_setup() -> void:
+	# (In a browser cover is on X: Ctrl with W held closes the tab.)
+	for action in [["cover", KEY_X if OS.has_feature("web") else KEY_CTRL], ["crouch", KEY_C], ["vault", KEY_SPACE], ["reload", KEY_R],
+			["weapon_1", KEY_1], ["weapon_2", KEY_2], ["weapon_3", KEY_3], ["weapon_4", KEY_4]]:
+		if not InputMap.has_action(action[0]):
+			InputMap.add_action(action[0])
+			var key := InputEventKey.new()
+			key.physical_keycode = action[1]
+			InputMap.action_add_event(action[0], key)
+	for action in [["shoot", [MOUSE_BUTTON_LEFT]], ["aim", [MOUSE_BUTTON_RIGHT]],
+			["shoulder", [MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2]],
+			# (The wheel moves the camera in and out in the vehicles; it does not go round the weapons here.)
+			["weapon_next", []], ["weapon_previous", []]]:
+		if not InputMap.has_action(action[0]):
+			InputMap.add_action(action[0])
+			for button in action[1]:
+				var press := InputEventMouseButton.new()
+				press.button_index = button
+				InputMap.action_add_event(action[0], press)
+	soldier = SoldierScene.instantiate()
+	soldier.top_level = true
+	# (He places his camera and his weapon himself each frame, from where he stands that frame.)
+	soldier.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	soldier.floor_max_angle = floor_max_angle
+	soldier.floor_snap_length = floor_snap_length
+	soldier_hud = SoldierHud.new()
+	soldier_hud.layer = 3
+	soldier.health_changed.connect(soldier_hud.set_health)
+	soldier.ammo_changed.connect(soldier_hud.set_ammo)
+	soldier.weapon_changed.connect(soldier_hud.set_weapon)
+	soldier.hint_changed.connect(soldier_hud.set_hint)
+	soldier.hit_landed.connect(soldier_hud.show_hit)
+	soldier.spread_changed.connect(soldier_hud.set_spread)
+	add_child(soldier_hud)
+	add_child(soldier)
+	soldier.add_collision_exception_with(self)
+	add_collision_exception_with(soldier)
+	soldier.camera.far = _cam.far
+	soldier.camera.near = _cam.near
+	soldier._equip(soldier.UNARMED)
+	soldier.process_mode = Node.PROCESS_MODE_DISABLED
+	soldier.visible = false
+	soldier_hud.visible = false
+
+
+## Whether he has a weapon in his hands (then the right mouse button aims, and leaves no note).
+func armed() -> bool:
+	return on_foot and soldier != null and soldier._wanted_weapon() != soldier.UNARMED
+
+
+func _soldier_on(on: bool) -> void:
+	if soldier == null or on == on_foot:
+		return
+	on_foot = on
+	soldier.visible = on
+	soldier.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+	_col.disabled = on
+	_figure.visible = not on
+	if not on:
+		soldier_hud.visible = false
+	if on:
+		soldier.global_position = global_position
+		soldier.velocity = velocity
+		soldier.rotation.y = _body.rotation.y
+		soldier._yaw = yaw
+		soldier._pitch = clampf(pitch, -1.2, 1.0)
+		soldier.camera.make_current()
+		_soldier_was = Vector3.INF
+		_soldier_looked = Vector2.INF
+	else:
+		_soldier_read()
+		_body.rotation.y = soldier.rotation.y
+		_cam.make_current()
+		reset_physics_interpolation()
+
+
+## This node goes where the soldier is, and looks where he looks. (Moved or turned by anything else since
+## last time — the reset key, a job, a check — it is he who is put where this node now is.)
+var _soldier_was := Vector3.INF
+var _soldier_looked := Vector2.INF
+
+
+func _soldier_read() -> void:
+	if _soldier_was != Vector3.INF and not global_position.is_equal_approx(_soldier_was):
+		soldier.global_position = global_position
+		soldier.velocity = Vector3.ZERO
+	if _soldier_looked != Vector2.INF and not Vector2(yaw, pitch).is_equal_approx(_soldier_looked):
+		soldier._yaw = yaw
+		soldier._pitch = clampf(pitch, -1.2, 1.0)
+	global_position = soldier.global_position
+	velocity = soldier.velocity
+	yaw = soldier._yaw
+	pitch = soldier._pitch
+	_soldier_was = global_position
+	_soldier_looked = Vector2(yaw, pitch)
 
 
 const Body := preload("res://scripts/body.gd")        # the figure itself: shared with the people of the town
@@ -887,6 +999,7 @@ func _physics_process(delta: float) -> void:
 	yaw -= look.x * 2.6 * delta
 	pitch = clampf(pitch - look.y * 1.8 * delta, -1.35, 0.7)
 	if driving:
+		_soldier_on(false)
 		if _spec.get("wings", false):
 			_fly_plane(delta, iv)
 		elif _spec.get("flies", false):
@@ -904,8 +1017,26 @@ func _physics_process(delta: float) -> void:
 	var flow: Vector2 = w.get("flow", Vector2.ZERO)
 	var bob := sin(Time.get_ticks_msec() * 0.0021) * 0.035 + sin(Time.get_ticks_msec() * 0.0034 + 1.3) * 0.02
 	var float_y := level + WATER_LINE + bob
+	if on_foot:
+		_soldier_read()
 	swimming = depth >= SWIM_DEPTH and global_position.y <= float_y + 0.12
 	wading = 0.0 if swimming else clampf((level - global_position.y) / SWIM_DEPTH, 0.0, 1.0)
+	# On dry land and in the shallows he is the soldier, who moves himself (see _soldier_setup).
+	_soldier_on(soldier != null and not swimming and _climb <= 0.0)
+	if on_foot:
+		soldier_hud.visible = armed()
+		if depth > 0.1 and global_position.y < level - 0.05:
+			world.ripples.push(Vector2(global_position.x, global_position.z), 0.55,
+				0.0015 + 0.0045 * Vector2(velocity.x, velocity.z).length(), 0.1)
+		var under: float = world.height_at(global_position.x, global_position.z)
+		if global_position.y < under - 1.5:
+			soldier.global_position.y = under + 0.3
+			soldier.velocity.y = 0.0
+		soldier.global_position.x = clampf(soldier.global_position.x, world.x0 + 30.0, world.x1 - 30.0)
+		soldier.global_position.z = clampf(soldier.global_position.z, world.z0 + 30.0, world.z1 - 30.0)
+		world.update_streaming(global_position)
+		return
+	soldier_hud.visible = false
 	if _climb > 0.0:
 		# climbing out: up over the edge and onto it, in half a second
 		_climb -= delta

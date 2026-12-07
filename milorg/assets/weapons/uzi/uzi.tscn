@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://milorg/assets/weapons/uzi/uzi.glb" id="1"]
+[ext_resource type="PackedScene" path="res://milorg/assets/weapons/uzi/uzi_magazine.glb" id="2"]
+
+[node name="UZI" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(0, 0, -0.33131, 0, 0.33131, 0, 0.33131, 0, 0, 0, -0.0066, -0.0265)
+
+[node name="Magazine" parent="." instance=ExtResource("2")]
+transform = Transform3D(0, 0, -0.33131, 0, 0.33131, 0, 0.33131, 0, 0, 0, -0.0543, -0.0191)
+
+[node name="Grip" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0000, 0.0000)
+
+[node name="Muzzle" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0994, -0.3412)
+
+[node name="LeftHand" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0663, -0.1756)
+
+[node name="MagazineWell" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0543, -0.0191)

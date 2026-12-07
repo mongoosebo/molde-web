@@ -239,6 +239,8 @@ func _ready() -> void:
 			_patchtest_and_quit()
 		if "--notetest" in OS.get_cmdline_user_args():
 			_notetest_and_quit()
+		if "--soldier" in OS.get_cmdline_user_args():
+			_soldier_test_and_quit()
 		if "--car" in OS.get_cmdline_user_args():
 			_car_test_and_quit()
 		if "--count" in OS.get_cmdline_user_args():
@@ -1162,12 +1164,14 @@ func _screenshot_and_quit() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--view="):
 			var f := arg.substr(7).split_floats(",")
-			custom.append([f[0], f[1], f[2], f[3], f[4]])
+			custom.append([f[0], f[1], f[2], f[3], f[4], f[5] if f.size() > 5 else NAN])     # a sixth number: the height to stand at (on a roof)
 	if not custom.is_empty():
 		views = custom
 	for k in views.size():
 		var v: Array = views[k]
 		player.global_position = Vector3(v[0], world.height_at(v[0], v[1]) + 0.3, v[1])
+		if v.size() > 5 and not is_nan(v[5]):
+			player.global_position.y = v[5]
 		player.reset_physics_interpolation()
 		player.yaw = v[2]
 		player.pitch = v[3]
@@ -1650,6 +1654,86 @@ func _notetest_and_quit() -> void:
 			await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png("res://data/shot_note%d.png" % views.find(v))
 		devtool._close(true)
+	get_tree().quit()
+
+
+## `./run.sh -- --soldier`: the soldier of Milorg 2032 as the player on foot (scripts/player.gd): that he
+## stands, walks, takes a weapon out, aims and fires, gives way to the built figure in a car and in the sea
+## and comes back after. Pictures in data/soldier_*.png.
+func _soldier_test_and_quit() -> void:
+	var shot := func(name: String) -> void:
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("res://data/soldier_%s.png" % name)
+	var wait := func(frames: int) -> void:
+		for i in frames:
+			await get_tree().physics_frame
+	var s: CharacterBody3D = player.soldier
+	var say := func(what: String) -> void:
+		print("SOLDIER %s: on foot %s, at %s, on the floor %s, clip %s, weapon '%s', camera his %s, driving %s, swimming %s" % [
+			what, player.on_foot, player.global_position.snapped(Vector3.ONE * 0.01), s.is_on_floor(), s._clip,
+			s.WEAPONS[s.weapon_index].name, get_viewport().get_camera_3d() == s.camera, player.driving, player.swimming])
+	player.global_position = Vector3(-8.5, world.height_at(-8.5, -37.7) + 0.3, -37.7)
+	player.yaw = 0.0
+	player.pitch = -0.1
+	world.flush(player.global_position)
+	await wait.call(90)
+	say.call("standing")
+	await shot.call("stand")
+	var from: Vector3 = player.global_position
+	Input.action_press("move_forward")
+	await wait.call(90)
+	say.call("walked %.1f m" % from.distance_to(player.global_position))
+	await shot.call("walk")
+	Input.action_press("sprint")
+	await wait.call(60)
+	say.call("sprinting at %.1f m/s" % player.velocity.length())
+	Input.action_release("sprint")
+	Input.action_release("move_forward")
+	for weapon in 4:
+		s.request_weapon(weapon)
+		await wait.call(80)
+		say.call("armed %s" % player.armed())
+		await shot.call("weapon%d" % weapon)
+	s.request_weapon(0)
+	await wait.call(80)
+	Input.action_press("aim")
+	await wait.call(40)
+	await shot.call("aim")
+	var before: int = s.ammo
+	Input.action_press("shoot")
+	await wait.call(30)
+	Input.action_release("shoot")
+	Input.action_release("aim")
+	say.call("fired %d rounds" % (before - s.ammo))
+	s.request_weapon(s.UNARMED)
+	await wait.call(80)
+	# A car: the built figure drives, and he is back on stepping out.
+	player.global_position = player.vehicles[1].global_position + Vector3(1.6, 0.3, 0)
+	await wait.call(30)
+	player._toggle_atv()
+	await wait.call(60)
+	say.call("in the car")
+	await shot.call("car")
+	player._toggle_atv()
+	await wait.call(60)
+	say.call("out of the car")
+	await shot.call("out")
+	# The sea: found by looking south from the square for deep water.
+	for step in 400:
+		var z := -30.0 + step * 5.0
+		var w: Dictionary = world.water_at(-8.5, z)
+		if w.get("depth", 0.0) > 3.0:
+			player.global_position = Vector3(-8.5, w["level"] - 1.0, z)
+			world.flush(player.global_position)
+			break
+	await wait.call(90)
+	say.call("in the sea")
+	await shot.call("sea")
+	player.global_position = Vector3(-8.5, world.height_at(-8.5, -37.7) + 0.3, -37.7)
+	world.flush(player.global_position)
+	await wait.call(90)
+	say.call("back on the square")
+	await shot.call("back")
 	get_tree().quit()
 
 

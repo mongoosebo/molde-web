@@ -1118,6 +1118,10 @@ func _build_statues(list: Array, sandpits: Array) -> void:
 	if not mb.surf.is_empty():
 		_commit(mb, "Sandpits")
 	for st in list:
+		if st.get("kind", "") == "cat":
+			_cat(st)
+		if st.get("kind", "") == "diving_tower":
+			_diving_tower(st)
 		if st.get("kind", "") != "donut":
 			continue
 		var h: float = st["h"]
@@ -1177,3 +1181,158 @@ func _dog_window(sg: Array, n: Vector3) -> void:
 	mi.mesh = g.commit(mats)
 	mi.transform = Transform3D(Basis(along, Vector3.UP, n), at + n * 0.16 - Vector3(0, 0.08, 0))
 	add_child(mi)
+
+
+## A cat sitting where someone asked for one, with its name on a sign hung from its collar (Ludvig, on
+## Fannestrandvegen by Krohngården: note of 25 Nov). Ginger with a white bib and paws is a guess.
+func _cat(st: Dictionary) -> void:
+	var o := Vector3(st["x"], st["y"], st["z"])
+	var fwd := Vector3(0, 0, 1)
+	var to: Array = st.get("towards", [])
+	if to.size() == 2:
+		fwd = Vector3(to[0] - o.x, 0, to[1] - o.z).normalized()
+	var right := Vector3.UP.cross(fwd)
+	var g = preload("res://scripts/car.gd").Geo.new()
+	var mats := {"fur": _plain(Color(0.80, 0.47, 0.18), 0.95), "stripe": _plain(Color(0.60, 0.31, 0.10), 0.95), "white": _plain(Color(0.94, 0.93, 0.90), 0.95),
+		"pink": _plain(Color(0.86, 0.52, 0.52), 0.6), "eye": _plain(Color(0.45, 0.62, 0.20), 0.25), "black": _plain(Color(0.04, 0.04, 0.04), 0.3),
+		"collar": _plain(Color(0.72, 0.08, 0.08), 0.6), "plate": _plain(Color(0.96, 0.95, 0.90), 0.6)}
+	# in the cat's own frame: x across, y up, z the way it looks
+	g.ball("fur", Vector3(0, 0.13, -0.05), Vector3(0.105, 0.13, 0.14), 14, 8)                  # haunches
+	g.ball("fur", Vector3(0, 0.21, 0.04), Vector3(0.085, 0.15, 0.085), 14, 8)                  # chest and shoulders
+	g.ball("white", Vector3(0, 0.20, 0.085), Vector3(0.055, 0.10, 0.05), 12, 6)                # bib
+	g.ball("fur", Vector3(0, 0.31, 0.065), Vector3(0.058, 0.06, 0.058), 12, 6)                 # neck
+	g.ball("fur", Vector3(0, 0.375, 0.085), Vector3(0.078, 0.066, 0.072), 16, 10)              # head
+	g.ball("white", Vector3(0, 0.352, 0.143), Vector3(0.036, 0.026, 0.028), 12, 6)             # muzzle
+	g.ball("pink", Vector3(0, 0.362, 0.170), Vector3(0.010, 0.008, 0.007), 8, 4)               # nose
+	for sgn in [-1.0, 1.0]:
+		var sx: float = sgn
+		g.ball("eye", Vector3(0.031 * sx, 0.388, 0.142), Vector3(0.015, 0.016, 0.009), 10, 5)
+		g.ball("black", Vector3(0.031 * sx, 0.388, 0.149), Vector3(0.005, 0.013, 0.004), 8, 4)     # the slit of the pupil
+		g.ball("fur", Vector3(0.046 * sx, 0.440, 0.075), Vector3(0.026, 0.042, 0.014), 8, 5)       # ears
+		g.ball("pink", Vector3(0.046 * sx, 0.436, 0.082), Vector3(0.014, 0.026, 0.008), 8, 4)
+		g.tube("fur", [Vector3(0.042 * sx, 0.20, 0.10), Vector3(0.042 * sx, 0.02, 0.115)], 0.023, 8)   # front legs
+		g.ball("white", Vector3(0.042 * sx, 0.016, 0.13), Vector3(0.027, 0.018, 0.036), 10, 5)     # front paws
+		g.ball("white", Vector3(0.095 * sx, 0.018, 0.03), Vector3(0.030, 0.020, 0.060), 10, 5)     # hind feet
+		g.tube("black", [Vector3(0.012 * sx, 0.352, 0.16), Vector3(0.10 * sx, 0.362, 0.15)], 0.0012, 4)   # whiskers
+		g.tube("black", [Vector3(0.012 * sx, 0.346, 0.16), Vector3(0.10 * sx, 0.340, 0.15)], 0.0012, 4)
+		g.tube("collar", [Vector3(0.050 * sx, 0.295, 0.105), Vector3(0.045 * sx, 0.262, 0.142)], 0.003, 6)   # the strings the sign hangs by
+	for q in [[0.0, 0.245, -0.10, 0.07], [0.0, 0.20, -0.16, 0.06], [0.0, 0.33, -0.02, 0.045], [0.0, 0.435, 0.07, 0.03]]:
+		g.ball("stripe", Vector3(q[0], q[1], q[2]), Vector3(q[3], 0.012, 0.018), 10, 4)            # tabby stripes over the back and brow
+	g.tube("fur", [Vector3(0, 0.05, -0.17), Vector3(0.10, 0.03, -0.19), Vector3(0.165, 0.03, -0.09), Vector3(0.15, 0.03, 0.05)], 0.021, 8)   # the tail, laid round the feet
+	g.ball("white", Vector3(0.15, 0.03, 0.06), Vector3(0.022, 0.022, 0.03), 8, 4)
+	var ring := []
+	for k in 17:
+		var a := TAU * float(k) / 16.0
+		ring.append(Vector3(cos(a) * 0.062, 0.300 + sin(a) * 0.004, 0.063 + sin(a) * 0.060))
+	g.tube("collar", ring, 0.008, 6)
+	g.box("plate", Vector3(0, 0.240, 0.150), Vector3(0.062, 0.026, 0.004), Basis(Vector3.RIGHT, -0.18))   # the sign
+	var mi := MeshInstance3D.new()
+	mi.name = "Cat" + str(st.get("name", ""))
+	mi.mesh = g.commit(mats)
+	var frame := Basis(right, Vector3.UP, fwd)
+	mi.transform = Transform3D(frame, o)
+	add_child(mi)
+	var label := Label3D.new()
+	label.text = str(st.get("name", ""))
+	label.font_size = 64
+	label.pixel_size = 0.00042
+	label.outline_size = 0
+	label.modulate = Color(0.06, 0.06, 0.07)
+	label.shaded = false
+	label.double_sided = false
+	label.transform = Transform3D(frame * Basis(Vector3.RIGHT, -0.18), o + frame * Vector3(0, 0.2408, 0.1548))
+	add_child(label)
+	_box_body(o + Vector3(0, 0.21, 0), Vector2(right.x, right.z), Vector3(0.24, 0.42, 0.36))
+
+
+## A white diving tower at the water's edge (Tøndergård: note of 25 Nov): boards at the heights in "levels",
+## each higher one reaching further out, stairs one can walk up from the land side. It turns itself to face the water.
+func _diving_tower(st: Dictionary) -> void:
+	var o := Vector3(st["x"], st["y"], st["z"])
+	var levels: Array = st.get("levels", [3.0, 5.0])
+	var y1: float = levels[0]
+	var y2: float = levels[1] if levels.size() > 1 else y1 + 2.0
+	# towards the water: the way the ground falls furthest
+	var best := 1e9
+	var fwd := Vector3(0, 0, 1)
+	for k in 32:
+		var a := TAU * float(k) / 32.0
+		var d := Vector3(cos(a), 0, sin(a))
+		var sum := 0.0
+		for r in [6.0, 10.0, 16.0, 24.0]:
+			sum += world.height_at(o.x + d.x * r, o.z + d.z * r)
+		if sum < best:
+			best = sum
+			fwd = d
+	# forward until its front legs stand at the edge of the land, so that both boards end over water
+	var edge := 0.0
+	while edge < 12.0 and world.height_at(o.x + fwd.x * edge, o.z + fwd.z * edge) > o.y - 1.0:
+		edge += 0.25
+	o += fwd * clampf(edge - 1.9, 0.0, 8.0)
+	var right := Vector3.UP.cross(fwd)
+	_mats["dive_white"] = _plain(Color(0.95, 0.95, 0.93), 0.55)
+	_mats["dive_tread"] = _plain(Color(0.80, 0.81, 0.80), 0.9)
+	var mb := MB.new()
+	var cv := PackedVector3Array()
+	var at := func(x: float, y: float, z: float) -> Vector3: return o + right * x + Vector3.UP * y + fwd * z
+	var slab := func(x0: float, x1: float, z0: float, z1: float, y: float) -> void:
+		mb.box("dive_white", at.call((x0 + x1) * 0.5, y - 0.09, (z0 + z1) * 0.5), right, Vector3.UP, fwd, Vector3((x1 - x0) * 0.5, 0.09, (z1 - z0) * 0.5))
+		mb.box("dive_tread", at.call((x0 + x1) * 0.5, y + 0.004, (z0 + z1) * 0.5), right, Vector3.UP, fwd, Vector3((x1 - x0) * 0.5 - 0.04, 0.004, (z1 - z0) * 0.5 - 0.04))
+		_cq(cv, at.call(x0, y, z0), at.call(x1, y, z0), at.call(x1, y, z1), at.call(x0, y, z1))
+	var post := func(x: float, z: float, top: float) -> void:
+		var base: float = minf(world.height_at(at.call(x, 0, z).x, at.call(x, 0, z).z) - o.y, 0.0) - 1.5
+		mb.box("dive_white", at.call(x, (top + base) * 0.5, z), right, Vector3.UP, fwd, Vector3(0.11, (top - base) * 0.5, 0.11))
+		_box_body(at.call(x, (top + base) * 0.5, z), Vector2(right.x, right.z), Vector3(0.22, top - base, 0.22))
+	var rail := func(xa: float, za: float, xb: float, zb: float, y: float) -> void:
+		var a: Vector3 = at.call(xa, y, za)
+		var b: Vector3 = at.call(xb, y, zb)
+		var along := (b - a).normalized()
+		var side := Vector3.UP.cross(along)
+		var half := a.distance_to(b) * 0.5
+		for hh in [1.0, 0.5]:
+			mb.box("dive_white", (a + b) * 0.5 + Vector3.UP * hh, along, Vector3.UP, side, Vector3(half, 0.025, 0.025))
+		var n := maxi(1, int(round(half * 2.0 / 1.2)))
+		for k in n + 1:
+			mb.box("dive_white", a.lerp(b, float(k) / float(n)) + Vector3.UP * 0.5, along, Vector3.UP, side, Vector3(0.025, 0.5, 0.025))
+		_box_body((a + b) * 0.5 + Vector3.UP * 0.55, Vector2(along.x, along.z), Vector3(half * 2.0, 1.1, 0.08))
+	# stairs: a flight between two points, a tread every 0.2 m of rise, and a ramp to walk on
+	var flight := func(x0: float, x1: float, za: float, ya: float, zb: float, yb: float) -> void:
+		var n := maxi(2, int(ceil((yb - ya) / 0.2)))
+		for k in n:
+			var t0 := float(k) / float(n)
+			var t1 := float(k + 1) / float(n)
+			var yy: float = lerpf(ya, yb, t1)
+			mb.box("dive_white", at.call((x0 + x1) * 0.5, yy - 0.03, lerpf(za, zb, (t0 + t1) * 0.5)), right, Vector3.UP, fwd, Vector3((x1 - x0) * 0.5, 0.03, absf(zb - za) / float(n) * 0.5 + 0.02))
+		for xs in [x0, x1]:                                        # the two strings the treads sit on
+			var a: Vector3 = at.call(xs, ya - 0.12, za)
+			var b: Vector3 = at.call(xs, yb - 0.12, zb)
+			var along := (b - a).normalized()
+			var up2 := right.cross(along).normalized()
+			if up2.y < 0.0:
+				up2 = -up2
+			mb.box("dive_white", (a + b) * 0.5, along, up2, right, Vector3(a.distance_to(b) * 0.5, 0.10, 0.03))
+		_cq(cv, at.call(x0, ya, za), at.call(x1, ya, za), at.call(x1, yb, zb), at.call(x0, yb, zb))
+	# the lower board: the whole frame and a landing to the left where the first flight comes up
+	slab.call(-2.2, 1.2, -1.2, 2.8, y1)
+	# the upper board: narrower, reaching further out, with a landing behind where the second flight comes up
+	slab.call(-1.2, 0.3, -2.8, 4.2, y2)
+	slab.call(0.3, 1.2, -2.8, -1.8, y2)
+	var foot: Vector3 = at.call(-1.7, 0, -5.4)
+	var y0: float = world.height_at(foot.x, foot.z) - o.y
+	flight.call(-2.2, -1.2, -5.4, y0, -1.2, y1)
+	flight.call(0.3, 1.2, 1.0, y1, -1.8, y2)
+	for c in [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2], [-1.2, -2.8], [1.2, -2.8]]:
+		post.call(c[0], c[1], y1 + 1.0 if c[0] > 0.0 and c[1] > 0.0 else y2 + 1.0)      # (the corner by the lower board's open side stops at its rail)
+	post.call(-2.2, -1.2, y1 + 1.0)
+	post.call(-2.2, 1.2, y1 + 1.0)
+	rail.call(-2.2, -1.2, -2.2, 2.0, y1)                           # the lower board's sides and back
+	rail.call(1.2, -1.2, 1.2, 2.0, y1)
+	rail.call(-1.2, -1.2, 0.3, -1.2, y1)
+	rail.call(-1.2, -2.8, -1.2, 3.2, y2)                           # the upper board's sides and back
+	rail.call(0.3, -1.8, 0.3, 3.2, y2)
+	rail.call(-1.2, -2.8, 1.2, -2.8, y2)
+	rail.call(1.2, -2.8, 1.2, -1.8, y2)
+	rail.call(-2.2, -5.4, -2.2, -1.2, (y0 + y1) * 0.5)             # a hand rail beside the first flight, level at half its height
+	_commit(mb, "DivingTower")
+	_mesh_body(cv)
+

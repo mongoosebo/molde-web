@@ -109,6 +109,11 @@ DOOR_SIGNS += [{"at": (-84.3, 108.4), "text": "BUNNPRIS", "shop": True, "osm_id"
 LASER_BUILDINGS[1] = {"name": "Roseby", "kind": "retail", "window": (935, 1165, -260, -95), "min_h": 4.0, "replaces": [], "one": True}      # (Roseby Nord, way 401877342, stands by itself west of it and is kept as the map has it: it was replaced here and then lost, 21 Nov)
 PLAYGROUNDS = [(224.3, 82.2)]                         # Apoteker Aas gate
 STATUES = [{"kind": "donut", "at": (234.4, 78.6), "height": 4.0}]                # a stone ring standing on edge
+# notes of 25 Nov: a cat called Ludvig sitting on Fannestrandvegen by Krohngården, his name on a sign round his neck
+# ("towards": where he looks; "y": the height of the road there), and a white diving tower on the point at
+# Tøndergård ("levels": the heights of its boards — the note said "3 meter og 3 meter", read as 3 m and 5 m).
+STATUES += [{"kind": "cat", "at": (1360.3, -226.4), "height": 0.45, "y": 4.0, "name": "Ludvig", "towards": [1365.3, -224.4]},
+            {"kind": "diving_tower", "at": (2959.8, -164.9), "height": 5.0, "y": 2.3, "levels": [3.0, 5.0]}]
 
 # ---- notes of 16 November 2026, just after midnight ----
 ASPHALT_AT += [(192.2, 66.2, 10), (198.8, 67.2, 10)]                         # Apoteker Aas gate / Rektor Brinchmanns gate
@@ -314,4 +319,4 @@ NO_TREES_IN += [(-3221.0, 167.0, 20.0)]                                         
 STANDS[0].update({"shift": 23.5, "rows": 5})
 
 # ---- notes of 21 November, 04:10
-BUILDINGS[297520245] = {"name": "Brunvoll", "wall": (150, 152, 154)}              # Ytre Årø: grey (written into world/buildings.json by hand as well; the next build gives the same)
+BUILDINGS[297520245] = {"name": "Brunvoll", "wall": (150, 152, 154), "close_roof": True}              # Ytre Årø: grey (written into world/buildings.json by hand as well; the next build gives the same). close_roof: its roof faces lie over one another, and one saw in under the high flat roof from the sloping one (note 25 Nov; tools/roof_close.py)

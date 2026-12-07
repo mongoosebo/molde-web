@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://milorg/assets/weapons/ak47/ak47.glb" id="1"]
+[ext_resource type="PackedScene" path="res://milorg/assets/weapons/ak47/ak47_magazine.glb" id="2"]
+
+[node name="AK47" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(0, 0, -0.46250, 0, 0.46250, 0, 0.46250, 0, 0, 0, 0.0277, -0.1665)
+
+[node name="Magazine" parent="." instance=ExtResource("2")]
+transform = Transform3D(0, 0, -0.46250, 0, 0.46250, 0, 0.46250, 0, 0, 0, 0.0712, -0.1406)
+
+[node name="Grip" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0000, 0.0000)
+
+[node name="Muzzle" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1017, -0.6059)
+
+[node name="LeftHand" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0740, -0.3052)
+
+[node name="MagazineWell" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0712, -0.1406)

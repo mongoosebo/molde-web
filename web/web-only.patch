@@ -1,6 +1,21 @@
-diff -ruN -x '*.uid' a/project.godot b/project.godot
---- a/project.godot	2026-11-24 11:21:26.000000000 +0100
-+++ b/project.godot	2026-11-24 11:21:58.000000000 +0100
+diff -ruN -x '*.uid' -x paths.gd a/milorg/scripts/player.gd b/milorg/scripts/player.gd
+--- a/milorg/scripts/player.gd	2026-12-07 02:51:36.000000000 +0100
++++ b/milorg/scripts/player.gd	2026-12-07 07:53:57.003573446 +0100
+@@ -2725,9 +2725,9 @@
+ func _update_hint() -> void:
+ 	var text := ""
+ 	if not cover_target.is_empty():
+-		text = "[Ctrl] Take cover"
++		text = ("[X] Take cover" if OS.has_feature("web") else "[Ctrl] Take cover")
+ 	elif cover_state == CoverState.IN:
+-		text = "[Ctrl] Leave cover"
++		text = ("[X] Leave cover" if OS.has_feature("web") else "[Ctrl] Leave cover")
+ 	if not _vault_option.is_empty() and cover_state != CoverState.VAULTING:
+ 		text += ("   " if text != "" else "") + "[Space] Vault"
+ 	if text != _hint:
+diff -ruN -x '*.uid' -x paths.gd a/project.godot b/project.godot
+--- a/project.godot	2026-12-07 02:51:36.000000000 +0100
++++ b/project.godot	2026-12-07 07:53:57.002900540 +0100
 @@ -3,7 +3,7 @@
  
  [application]
@@ -18,9 +33,9 @@ diff -ruN -x '*.uid' a/project.godot b/project.godot
  
  [shader_globals]
  
-diff -ruN -x '*.uid' a/scripts/car.gd b/scripts/car.gd
---- a/scripts/car.gd	2026-11-24 11:21:26.000000000 +0100
-+++ b/scripts/car.gd	2026-11-24 11:21:42.000000000 +0100
+diff -ruN -x '*.uid' -x paths.gd a/scripts/car.gd b/scripts/car.gd
+--- a/scripts/car.gd	2026-12-07 02:51:36.000000000 +0100
++++ b/scripts/car.gd	2026-12-07 07:53:57.002769860 +0100
 @@ -38,7 +38,7 @@
  var SCREENS := [Vector2(-0.97, -0.44), Vector2(0.99, 1.47)]     # windscreen and rear window, along the car
  var SIDE_GLASS := Vector2(-0.70, 1.20)
@@ -30,9 +45,9 @@ diff -ruN -x '*.uid' a/scripts/car.gd b/scripts/car.gd
  var PAINT_SHADER := "res://shaders/car_paint.gdshader"
  var BODY_BOX := Vector3(1.78, 1.25, 4.8)      # for bumping into when parked
  var AERIAL_LEN := 0.95
-diff -ruN -x '*.uid' a/scripts/detail.gd b/scripts/detail.gd
---- a/scripts/detail.gd	2026-11-24 11:21:26.000000000 +0100
-+++ b/scripts/detail.gd	2026-11-24 11:21:42.000000000 +0100
+diff -ruN -x '*.uid' -x paths.gd a/scripts/detail.gd b/scripts/detail.gd
+--- a/scripts/detail.gd	2026-12-07 02:51:36.000000000 +0100
++++ b/scripts/detail.gd	2026-12-07 07:53:57.002780370 +0100
 @@ -1,4 +1,5 @@
  extends Node3D
 +const Paths := preload("res://scripts/paths.gd")
@@ -57,9 +72,9 @@ diff -ruN -x '*.uid' a/scripts/detail.gd b/scripts/detail.gd
  	var i := 0
  	while i + 6 <= data.size():
  		var key := Vector2i(int(data[i]), int(data[i + 1]))
-diff -ruN -x '*.uid' a/scripts/facades.gd b/scripts/facades.gd
---- a/scripts/facades.gd	2026-11-24 11:21:26.000000000 +0100
-+++ b/scripts/facades.gd	2026-11-24 11:21:42.000000000 +0100
+diff -ruN -x '*.uid' -x paths.gd a/scripts/facades.gd b/scripts/facades.gd
+--- a/scripts/facades.gd	2026-12-07 02:51:36.000000000 +0100
++++ b/scripts/facades.gd	2026-12-07 07:53:57.002789688 +0100
 @@ -3,7 +3,8 @@
  ## corner boards, eaves and proper roofs, generated from each building's real footprint, measured
  ## height and roof shape, and its type on the map. The look is a guess by type, not a survey.
@@ -79,21 +94,21 @@ diff -ruN -x '*.uid' a/scripts/facades.gd b/scripts/facades.gd
  		m.set_shader_parameter("rough_tex", _tex(tex + "_rough"))
  		m.set_shader_parameter("has_rough", true)
  	return m
-diff -ruN -x '*.uid' a/scripts/hud.gd b/scripts/hud.gd
---- a/scripts/hud.gd	2026-11-24 11:21:26.000000000 +0100
-+++ b/scripts/hud.gd	2026-11-24 11:21:42.000000000 +0100
+diff -ruN -x '*.uid' -x paths.gd a/scripts/hud.gd b/scripts/hud.gd
+--- a/scripts/hud.gd	2026-12-07 02:51:36.000000000 +0100
++++ b/scripts/hud.gd	2026-12-07 07:53:57.002798565 +0100
 @@ -91,6 +91,8 @@
  
  	_help = _label(13, Color(1, 1, 1, 0.6))
  	_help.text = "WASD move  ·  Mouse look  ·  Shift sprint (swim faster)  ·  Space jump  ·  F get in/out of a vehicle  ·  Space in a car: drift  ·  Bicycle: hold Space and let go to jump  ·  Helicopter: mouse turns, Space up, Ctrl down, WASD lean  ·  Aeroplane: W/S throttle, look to steer, S brakes on the ground  ·  Wheel zoom  ·  F11 fullscreen  ·  [ ] time of day  ·  V weather  ·  M mute  ·  E take a job  ·  J jobs and sights  ·  Q view from the seat  ·  Esc menu  ·  F5 start again  ·  Right mouse: leave a note"
 +	if OS.has_feature("web"):
-+		_help.text = "WASD move  ·  Mouse look  ·  Shift sprint (swim faster)  ·  Space jump  ·  F get in/out of a vehicle  ·  Space in a car: drift  ·  Bicycle: hold Space and let go to jump  ·  Helicopter: mouse turns, Space up, C down, WASD lean  ·  Aeroplane: W/S throttle, look to steer, S brakes on the ground  ·  Wheel zoom  ·  F11 fullscreen  ·  [ ] time of day  ·  V weather  ·  M mute  ·  E take a job  ·  J jobs and sights  ·  Q view from the seat  ·  Esc menu  ·  F5 start again"
++		_help.text = "WASD move  ·  Mouse look  ·  Shift sprint (swim faster)  ·  Space vault  ·  1-4 weapons (again puts it away)  ·  Left mouse fire, right mouse aim  ·  R reload  ·  C crouch  ·  X cover  ·  F get in/out of a vehicle  ·  Space in a car: drift  ·  Bicycle: hold Space and let go to jump  ·  Helicopter: mouse turns, Space up, C down, WASD lean  ·  Aeroplane: W/S throttle, look to steer, S brakes on the ground  ·  Wheel zoom  ·  F11 fullscreen  ·  [ ] time of day  ·  V weather  ·  M mute  ·  E take a job  ·  J jobs and sights  ·  Q view from the seat  ·  Esc menu  ·  F5 start again"
  
  	_intro = _label(22, Color(1, 1, 1, 1))
  	_intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-diff -ruN -x '*.uid' a/scripts/landmarks.gd b/scripts/landmarks.gd
---- a/scripts/landmarks.gd	2026-11-24 11:21:26.000000000 +0100
-+++ b/scripts/landmarks.gd	2026-11-24 11:21:42.000000000 +0100
+diff -ruN -x '*.uid' -x paths.gd a/scripts/landmarks.gd b/scripts/landmarks.gd
+--- a/scripts/landmarks.gd	2026-12-07 02:51:36.000000000 +0100
++++ b/scripts/landmarks.gd	2026-12-07 07:53:57.002803434 +0100
 @@ -3,7 +3,8 @@
  ## Real footprints from the map; facades are modelled with recessed windows, frames, sills,
  ## shopfronts, roofs and textured materials (textures made by tools/make_textures.py).
@@ -104,9 +119,9 @@ diff -ruN -x '*.uid' a/scripts/landmarks.gd b/scripts/landmarks.gd
  const Rosepiken := preload("res://scripts/rosepiken.gd")
  
  const SPECS := {
-diff -ruN -x '*.uid' a/scripts/main.gd b/scripts/main.gd
---- a/scripts/main.gd	2026-11-24 11:21:26.000000000 +0100
-+++ b/scripts/main.gd	2026-11-24 11:21:58.000000000 +0100
+diff -ruN -x '*.uid' -x paths.gd a/scripts/main.gd b/scripts/main.gd
+--- a/scripts/main.gd	2026-12-07 02:51:36.000000000 +0100
++++ b/scripts/main.gd	2026-12-07 07:53:57.002812422 +0100
 @@ -11,6 +11,7 @@
  const MercedesScript := preload("res://scripts/mercedes.gd")
  const BikeScript := preload("res://scripts/bike.gd")
@@ -137,7 +152,7 @@ diff -ruN -x '*.uid' a/scripts/main.gd b/scripts/main.gd
  		devtool = DevtoolScript.new()                 # crosshair and notes (right mouse button)
  		add_child(devtool)
  		devtool.start(world, player)
-@@ -376,7 +383,7 @@
+@@ -378,7 +385,7 @@
  	_key("sprint", [KEY_SHIFT])
  	_key("fullscreen", [KEY_F11])
  	_key("interact", [KEY_F])
@@ -146,9 +161,9 @@ diff -ruN -x '*.uid' a/scripts/main.gd b/scripts/main.gd
  	_key("mute", [KEY_M])
  	_key("weather", [KEY_V])
  	_key("reset", [KEY_F5])
-diff -ruN -x '*.uid' a/scripts/people.gd b/scripts/people.gd
---- a/scripts/people.gd	2026-11-24 11:21:26.000000000 +0100
-+++ b/scripts/people.gd	2026-11-24 11:21:42.000000000 +0100
+diff -ruN -x '*.uid' -x paths.gd a/scripts/people.gd b/scripts/people.gd
+--- a/scripts/people.gd	2026-12-07 02:51:36.000000000 +0100
++++ b/scripts/people.gd	2026-12-07 07:53:57.002829835 +0100
 @@ -9,8 +9,9 @@
  
  const Body := preload("res://scripts/body.gd")
@@ -179,9 +194,9 @@ diff -ruN -x '*.uid' a/scripts/people.gd b/scripts/people.gd
  		_worker_kinds.append({"spec": spec2, "mats": Body.materials(own2), "tall": [1.0, 0.90, 0.97][i], "sex": spec2["sex"]})
  		_unready.append(_worker_kinds[i])
  
-diff -ruN -x '*.uid' a/scripts/player.gd b/scripts/player.gd
---- a/scripts/player.gd	2026-11-24 11:21:26.000000000 +0100
-+++ b/scripts/player.gd	2026-11-24 11:21:42.000000000 +0100
+diff -ruN -x '*.uid' -x paths.gd a/scripts/player.gd b/scripts/player.gd
+--- a/scripts/player.gd	2026-12-07 02:51:36.000000000 +0100
++++ b/scripts/player.gd	2026-12-07 07:53:57.002701960 +0100
 @@ -130,7 +130,8 @@
  	_arm.add_child(_cam)
  	_cam.make_current()
@@ -189,10 +204,20 @@ diff -ruN -x '*.uid' a/scripts/player.gd b/scripts/player.gd
 -	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 +	if not OS.has_feature("web"):         # a browser only gives up the mouse on a click; the first click captures it
 +		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+ 	_soldier_setup()
  
  
- const Body := preload("res://scripts/body.gd")        # the figure itself: shared with the people of the town
-@@ -168,7 +169,7 @@
+@@ -149,7 +150,8 @@
+ 
+ 
+ func _soldier_setup() -> void:
+-	for action in [["cover", KEY_CTRL], ["crouch", KEY_C], ["vault", KEY_SPACE], ["reload", KEY_R],
++	# (In a browser cover is on X: Ctrl with W held closes the tab.)
++	for action in [["cover", KEY_X if OS.has_feature("web") else KEY_CTRL], ["crouch", KEY_C], ["vault", KEY_SPACE], ["reload", KEY_R],
+ 			["weapon_1", KEY_1], ["weapon_2", KEY_2], ["weapon_3", KEY_3], ["weapon_4", KEY_4]]:
+ 		if not InputMap.has_action(action[0]):
+ 			InputMap.add_action(action[0])
+@@ -279,7 +281,7 @@
  	# His own model, if there is one (models/player.glb, made in Meshy and rigged by Magnus, 20 Nov): it is drawn
  	# in place of the built figure, whose joints go on being moved and are what its bones are laid after.
  	var rig = Rigged.new()
@@ -201,9 +226,9 @@ diff -ruN -x '*.uid' a/scripts/player.gd b/scripts/player.gd
  		for mi in _figure.find_children("*", "MeshInstance3D", true, false):
  			if not rig.root.is_ancestor_of(mi):
  				(mi as MeshInstance3D).visible = false
-diff -ruN -x '*.uid' a/scripts/props.gd b/scripts/props.gd
---- a/scripts/props.gd	2026-11-24 11:21:26.000000000 +0100
-+++ b/scripts/props.gd	2026-11-24 11:21:58.000000000 +0100
+diff -ruN -x '*.uid' -x paths.gd a/scripts/props.gd b/scripts/props.gd
+--- a/scripts/props.gd	2026-12-07 02:51:36.000000000 +0100
++++ b/scripts/props.gd	2026-12-07 07:53:57.002837069 +0100
 @@ -1,4 +1,5 @@
  extends Node3D
 +const Paths := preload("res://scripts/paths.gd")
@@ -239,9 +264,9 @@ diff -ruN -x '*.uid' a/scripts/props.gd b/scripts/props.gd
  	img.generate_mipmaps()
  	var sh := Shader.new()
  	sh.code = """shader_type spatial;
-diff -ruN -x '*.uid' a/scripts/world.gd b/scripts/world.gd
---- a/scripts/world.gd	2026-11-24 11:21:26.000000000 +0100
-+++ b/scripts/world.gd	2026-11-24 11:21:42.000000000 +0100
+diff -ruN -x '*.uid' -x paths.gd a/scripts/world.gd b/scripts/world.gd
+--- a/scripts/world.gd	2026-12-07 02:51:36.000000000 +0100
++++ b/scripts/world.gd	2026-12-07 07:53:57.002848280 +0100
 @@ -2,7 +2,8 @@
  ## Builds Molde from the files in res://world/ (made by tools/build_map.py):
  ## terrain, sea, buildings, trees and street names.

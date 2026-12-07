@@ -3650,6 +3650,10 @@ for (t, pts, a, cx, cz, osm_id), (ymin, ymax) in zip(prelim, grounds):
             roof = roofs.fit(pts, DOM, ymin, osm_id, True) or roof
         except Exception as err:
             print("  plain roof failed for way", osm_id, err)
+    if known.get("close_roof"):                              # roof faces that lie over one another: stand walls in the open sides
+        import roof_close
+        roof = pickle.loads(pickle.dumps(roof))
+        print("  closed roof of way", osm_id, ":", roof_close.close(roof, pts), "pieces")
     if "levels" in known or "add_levels" in known:           # someone who knows the building says how tall it is
         dy = (ymax + known["levels"] * 3.0 + 0.4 - roof["eave"]) if "levels" in known else known["add_levels"] * 3.0
         if abs(dy) > 0.3:
@@ -4261,7 +4265,8 @@ for x, z in overrides.PLAYGROUNDS:
     put(SWINGS, x, z, prng.uniform(0, 3.14))
     put(PICNIC, x + 5.0, z + 2.0, prng.uniform(0, 3.14))
     put(BENCH, x - 4.5, z + 3.0, yaw_of(4.5, -3.0))
-statues = [{"kind": q["kind"], "x": q["at"][0], "z": q["at"][1], "y": round(height_at(*q["at"]), 2), "h": q["height"]} for q in overrides.STATUES]
+statues = [{"kind": q["kind"], "x": q["at"][0], "z": q["at"][1], "y": q.get("y", round(height_at(*q["at"]), 2)), "h": q["height"],
+            **{k: v for k, v in q.items() if k not in ("kind", "at", "height", "y")}} for q in overrides.STATUES]
 sandpits = [[x, z, 5.5] for x, z in overrides.PLAYGROUNDS]
 # Benches round a pond face away from the water; and what stands in the middle of it.
 fountains = []
