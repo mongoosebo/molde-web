@@ -23,3 +23,6 @@ rm -f /tmp/web_sync_theirs.$$
 git -C "$M" archive HEAD $DIRS main.tscn run.sh project.godot | tar -x
 git apply --whitespace=nowarn -p1 web/web-only.patch || { echo "web/web-only.patch does not fit: see above"; exit 1; }
 echo "synced from $(git -C "$M" log --oneline -1)"
+# The soldier's pictures (milorg/, 2048 px, 93 MB in the pack) are taken in at 1024 px here (33 MB): their
+# *.import files are kept in this repository with process/size_limit=1024. A new picture under milorg/ needs
+# the same: import once, set the limit in its .import, `git add -f` it.
